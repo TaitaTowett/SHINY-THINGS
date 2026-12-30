@@ -1,0 +1,32 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const esc = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+
+Deno.serve(async request => {
+  const url = new URL(request.url);
+  const slug = (url.searchParams.get('slug') || '').slice(0, 120);
+  const site = 'https://shinythings.co.ke/';
+  const fallback = `${site}?story=${encodeURIComponent(slug)}`;
+  const headers = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff' };
+
+  if (!/^[a-z0-9-]+$/i.test(slug)) return new Response(null, { status: 302, headers: { ...headers, location: site } });
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
+  if (!supabaseUrl || !anonKey) return new Response(null, { status: 302, headers: { ...headers, location: fallback } });
+
+  const supabase = createClient(supabaseUrl, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: post } = await supabase.from('shiny_posts').select('slug,title,excerpt,cover_path').eq('slug', slug).eq('status', 'published').maybeSingle();
+  if (!post) return new Response(null, { status: 302, headers: { ...headers, location: fallback } });
+
+  let image = `${site}logo.svg`;
+  if (post.cover_path) {
+    const { data } = await supabase.storage.from('post-covers').createSignedUrl(post.cover_path, 604800);
+    if (data?.signedUrl) image = data.signedUrl;
+  }
+  const title = `${post.title} | Shiny Things`;
+  const description = post.excerpt || 'Read the latest story from Shiny Things.';
+  const target = `${site}?story=${encodeURIComponent(post.slug)}`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta property="og:type" content="article"><meta property="og:site_name" content="Shiny Things"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${esc(image)}"><meta property="og:image:alt" content="${esc(post.title)}"><meta property="og:url" content="${esc(request.url)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${esc(image)}"><meta http-equiv="refresh" content="0;url=${esc(target)}"></head><body><p><a href="${esc(target)}">Read ${esc(post.title)} on Shiny Things</a></p><script>location.replace(${JSON.stringify(target)})</script></body></html>`;
+  return new Response(html, { status: 200, headers });
+});
