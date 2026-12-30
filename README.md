@@ -2,6 +2,11 @@
 
 A responsive community blog and flyer studio with a green and yellow visual identity.
 
+## View Shiny Things
+
+- [Custom domain](https://shinythings.co.ke)
+- [GitHub Pages](https://taitatowett.github.io/SHINY-THINGS/)
+
 ## Open the app
 
 Open `index.html` in a modern browser. There are no build steps or package installs. The app uses browser local storage, so posts, surveys, votes, likes, and flyer counts stay in that browser on that device.
