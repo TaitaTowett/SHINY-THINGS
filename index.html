@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#10251a">
-  <meta name="description" content="Shiny Things brings you stories about the people, ideas, and events shaping Kenya.">
+  <meta name="description" content="Discover vehicles for sale in Kenya, read clear vehicle descriptions, and explore the people, ideas, and events shaping the country.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Shiny Things — Stories that shine a light">
-  <meta property="og:description" content="Stories about the people, ideas, and events shaping Kenya.">
+  <meta property="og:title" content="Shiny Things — Vehicles, stories and news from Kenya">
+  <meta property="og:description" content="Kenyan vehicle listings, useful motoring stories, and news worth reading.">
   <meta property="og:url" content="https://shinythings.co.ke/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <title>Shiny Things — Stories that shine a light</title>
+  <title>Shiny Things — Vehicles, stories and news from Kenya</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
@@ -27,6 +27,7 @@
       <div class="edition">KENYA <span>·</span> INDEPENDENT STORIES</div>
     </div>
     <nav class="category-nav" aria-label="Story categories" id="category-nav">
+      <button class="category-link" data-category="Motors">Motors</button>
       <button class="category-link selected" data-category="All">Latest</button>
       <button class="category-link" data-category="News">News</button>
       <button class="category-link" data-category="Business">Business</button>
@@ -39,8 +40,8 @@
 
   <main class="site-main" id="public-view">
     <section class="intro-row">
-      <div><span class="eyebrow"><i></i> THE SHINY THINGS EDIT</span><h1>Stories that <em>shine a light.</em></h1></div>
-      <p>People, ideas, and moments shaping Kenya.<br>Read something that stays with you.</p>
+      <div><span class="eyebrow"><i></i> VEHICLES, STORIES &amp; NEWS FROM KENYA</span><h1>Find your next <em>good move.</em></h1></div>
+      <p>Discover vehicles with clear details and ready-to-share flyers.<br>Then catch up on the stories shaping Kenya.</p>
     </section>
     <section class="lead-layout" id="lead-layout" aria-label="Featured stories">
       <div id="lead-story" class="lead-story"></div>
@@ -73,10 +74,19 @@
         <section class="editor-card">
           <div class="editor-card-heading"><div><span class="eyebrow">WRITE AND PUBLISH</span><h3 id="editor-heading">New story</h3></div><button class="quiet-button" id="new-story">＋ New story</button></div>
           <form id="story-form">
-            <input id="story-id" type="hidden"><input id="existing-cover" type="hidden"><input id="existing-cover-path" type="hidden"><input id="existing-published-at" type="hidden">
+            <input id="story-id" type="hidden"><input id="existing-cover" type="hidden"><input id="existing-cover-path" type="hidden"><input id="existing-video-path" type="hidden"><input id="existing-published-at" type="hidden">
             <label for="story-title">Headline</label><input id="story-title" class="editor-input title-input" maxlength="160" required placeholder="Write a clear, compelling headline">
-            <div class="editor-two-col"><div><label for="story-category">Section</label><select id="story-category" class="editor-input"><option>News</option><option>Business</option><option>Entertainment</option><option>Lifestyle</option><option>Opinion</option></select></div><div><label for="story-excerpt">Short summary</label><input id="story-excerpt" class="editor-input" maxlength="240" placeholder="One sentence that draws readers in"></div></div>
+            <div class="editor-two-col"><div><label for="story-category">Section</label><select id="story-category" class="editor-input"><option>Motors</option><option>News</option><option>Business</option><option>Entertainment</option><option>Lifestyle</option><option>Opinion</option></select></div><div><label for="story-excerpt">Short summary</label><input id="story-excerpt" class="editor-input" maxlength="240" placeholder="One sentence that draws readers in"></div></div>
+            <div id="vehicle-fields" class="vehicle-fields" hidden>
+              <span class="eyebrow">VEHICLE DETAILS</span>
+              <div class="editor-two-col"><div><label for="vehicle-make">Make</label><input id="vehicle-make" class="editor-input" maxlength="60" placeholder="Toyota"></div><div><label for="vehicle-model">Model / trim</label><input id="vehicle-model" class="editor-input" maxlength="80" placeholder="Corolla Axio X"></div></div>
+              <div class="editor-two-col"><div><label for="vehicle-year">Year</label><input id="vehicle-year" class="editor-input" type="number" min="1900" max="2100" placeholder="2018"></div><div><label for="vehicle-price">Price (KES)</label><input id="vehicle-price" class="editor-input" inputmode="numeric" maxlength="24" placeholder="1,250,000"></div></div>
+              <div class="editor-two-col"><div><label for="vehicle-mileage">Mileage</label><input id="vehicle-mileage" class="editor-input" maxlength="40" placeholder="72,000 km"></div><div><label for="vehicle-location">Location</label><input id="vehicle-location" class="editor-input" maxlength="80" placeholder="Nairobi"></div></div>
+              <label for="vehicle-contact">Seller phone / WhatsApp</label><input id="vehicle-contact" class="editor-input" type="tel" maxlength="40" placeholder="+254 7xx xxx xxx">
+            </div>
             <label>Article photo</label><label class="cover-upload" for="story-cover"><span>▧</span><b>Choose a cover photo</b><small>JPG, PNG, or WebP</small><input id="story-cover" type="file" accept="image/*" hidden></label><div id="cover-preview" class="cover-preview" hidden></div>
+            <label for="video-url">Video link <span class="optional">OPTIONAL</span></label><input id="video-url" class="editor-input" type="url" placeholder="https://…/vehicle-walkaround.mp4">
+            <label>Or upload a video <span class="optional">MP4, WebM or MOV · up to 100 MB</span></label><label class="cover-upload" for="story-video"><span>▶</span><b>Choose a vehicle or story video</b><input id="story-video" type="file" accept="video/mp4,video/webm,video/quicktime" hidden></label><div id="video-preview" class="cover-preview" hidden></div>
             <label for="story-body">Story</label><div class="rich-tools"><button type="button" data-format="bold" aria-label="Bold"><b>B</b></button><button type="button" data-format="italic" aria-label="Italic"><i>I</i></button><button type="button" data-format="underline" aria-label="Underline"><u>U</u></button></div><div id="story-body" class="story-editor" contenteditable="true" data-placeholder="Write your story here..."></div>
             <div id="editor-message" class="form-message" role="status"></div>
             <div class="editor-actions"><button type="button" class="quiet-button" id="save-draft">Save draft</button><button type="submit" class="green-button" id="publish-story">Publish story ↗</button></div>
