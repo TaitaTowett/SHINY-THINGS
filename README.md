@@ -1,4 +1,4 @@
-# Shiny Things
+﻿# Shiny Things
 
 Shiny Things is an original, green-and-yellow editorial site for stories about Kenya. Readers see published stories and sharing links. Approved admins use the private editorial desk to draft, edit, publish, and review readership totals.
 
@@ -13,12 +13,11 @@ GitHub Pages serves the public files. Supabase provides shared article storage, 
 
 1. Create a Supabase project on the Free plan.
 2. In the Supabase SQL Editor, run `supabase/schema.sql`.
-3. In **Authentication → Users**, create an account for each editor. Public visitors do not get a sign-up form.
+3. In **Authentication â†’ Users**, create an account for each editor. Public visitors do not get a sign-up form.
 4. For each editor, copy the user's UUID from Auth and run `insert into public.shiny_admins (user_id) values ('USER_UUID');` in the SQL Editor.
-5. In **Project Settings → API**, copy the Project URL and the public anon/publishable key into `supabase-config.js` as `url` and `anonKey`.
-6. Install the Supabase CLI, run `supabase login`, then run `supabase link --project-ref YOUR_PROJECT_REF` from this repository and `supabase functions deploy share-story`. This enables story-specific social preview titles and cover photos.
-7. Commit and push `supabase-config.js`, then open the [Shiny Things admin desk](https://shinythings.co.ke/?bbsh) and sign in.
-8. In **Authentication → URL Configuration**, set the Site URL to `https://shinythings.co.ke/?bbsh` and allow that exact URL for password recovery redirects.
+5. In **Project Settings â†’ API**, copy the Project URL and the public anon/publishable key into `supabase-config.js` as `url` and `anonKey`.
+6. Commit and push `supabase-config.js`, then open the [Shiny Things admin desk](https://shinythings.co.ke/?bbsh) and sign in.
+7. In Authentication URL Configuration, set the Site URL to `https://shinythings.co.ke/?bbsh` and allow that exact URL for password recovery redirects.
 
 ### Motors listings, videos, and flyers
 
@@ -27,7 +26,7 @@ For an existing Supabase project, run [`supabase/migrations/20261231_vehicle_med
 ### Admin posting guide
 
 1. Open [shinythings.co.ke/?bbsh](https://shinythings.co.ke/?bbsh).
-2. Sign in with an account created in Supabase **Authentication → Users** and approved in `public.shiny_admins`.
+2. Sign in with an account created in Supabase **Authentication â†’ Users** and approved in `public.shiny_admins`.
 3. Click **New story**. Select **Motors** for a vehicle listing or another section for news.
 4. Add a headline, summary, photo, and story description. For Motors, fill in the make, model, year, price, mileage, location, and seller contact. Add a video if useful.
 5. Click **Publish story**. Use **Save draft** to keep it private until it is ready.
@@ -44,10 +43,12 @@ Supabase currently offers a Free plan, with usage limits; inactive Free projects
 
 ## Sharing and readership
 
-Each story has Facebook, X, Threads, and WhatsApp share links. The `share-story` Edge Function supplies each link's headline and cover image to social previews, then sends readers to the article. **More apps / TikTok** uses the device share sheet when the browser supports it; otherwise it copies the story link. These links open the platform's share composer; they do not automatically publish through platform APIs.
+Each story has Facebook, X, Threads, and WhatsApp share links using its public `shinythings.co.ke/?story=...` address. **More apps / TikTok** uses the device share sheet when the browser supports it; otherwise it copies the story link. These links open the platform's share composer; they do not automatically publish through platform APIs. GitHub Pages supplies the site's general preview metadata for these links.
+
+The optional `share-story` Edge Function uses the Supabase project URL, so its URL exposes the project ID. The site’s share buttons do not use that function.
 
 The admin desk shows aggregate readership totals only. The site does not collect visitor names, email addresses, or individual reading histories.
 
 ## HTTPS
 
-Keep the GitHub Pages custom domain set to `shinythings.co.ke`. After GitHub has issued the certificate, enable **Settings → Pages → Enforce HTTPS**. The custom-domain certificate is issued by GitHub Pages; it is separate from Supabase.
+Keep the GitHub Pages custom domain set to `shinythings.co.ke`. After GitHub has issued the certificate, enable **Settings â†’ Pages â†’ Enforce HTTPS**. The custom-domain certificate is issued by GitHub Pages; it is separate from Supabase.

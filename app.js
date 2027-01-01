@@ -96,10 +96,7 @@
   }
 
   function publicStoryURL(post) { return `${location.origin}${location.pathname}?story=${encodeURIComponent(post.slug)}`; }
-  function shareTarget(post) {
-    const base = String(config.url || '').replace(/\/+$/, '');
-    return base ? `${base}/functions/v1/share-story?slug=${encodeURIComponent(post.slug)}` : publicStoryURL(post);
-  }
+  function shareTarget(post) { return publicStoryURL(post); }
   function shareMarkup(post) {
     const url = shareTarget(post);
     const text = `${post.title} — ${post.excerpt || 'Read on Shiny Things'}`;
