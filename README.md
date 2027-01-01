@@ -17,7 +17,8 @@ GitHub Pages serves the public files. Supabase provides shared article storage, 
 4. For each editor, copy the user's UUID from Auth and run `insert into public.shiny_admins (user_id) values ('USER_UUID');` in the SQL Editor.
 5. In **Project Settings → API**, copy the Project URL and the public anon/publishable key into `supabase-config.js` as `url` and `anonKey`.
 6. Install the Supabase CLI, run `supabase login`, then run `supabase link --project-ref YOUR_PROJECT_REF` from this repository and `supabase functions deploy share-story`. This enables story-specific social preview titles and cover photos.
-7. Commit and push `supabase-config.js`, then open the [Shiny Things admin desk](https://shinythings.co.ke/?admin=1) and sign in.
+7. Commit and push `supabase-config.js`, then open the [Shiny Things admin desk](https://shinythings.co.ke/?bbsh) and sign in.
+8. In **Authentication → URL Configuration**, set the Site URL to `https://shinythings.co.ke/?bbsh` and allow that exact URL for password recovery redirects.
 
 ### Motors listings, videos, and flyers
 
@@ -25,7 +26,7 @@ For an existing Supabase project, run [`supabase/migrations/20261231_vehicle_med
 
 ### Admin posting guide
 
-1. Open [shinythings.co.ke/?admin=1](https://shinythings.co.ke/?admin=1).
+1. Open [shinythings.co.ke/?bbsh](https://shinythings.co.ke/?bbsh).
 2. Sign in with an account created in Supabase **Authentication → Users** and approved in `public.shiny_admins`.
 3. Click **New story**. Select **Motors** for a vehicle listing or another section for news.
 4. Add a headline, summary, photo, and story description. For Motors, fill in the make, model, year, price, mileage, location, and seller contact. Add a video if useful.
@@ -33,6 +34,9 @@ For an existing Supabase project, run [`supabase/migrations/20261231_vehicle_med
 6. Open a published vehicle listing and use **Download vehicle flyer** to save its photo flyer as a PNG.
 
 The admin link requires the Supabase URL/key in `supabase-config.js` plus an approved admin user. Do not share an admin password or add a Supabase service-role key to the site.
+The `?bbsh` address makes the desk less obvious to casual visitors; Supabase authentication and admin approval still protect access.
+
+For multiple article photos, run `supabase/migrations/20270101_multi_image_gallery.sql` in the Supabase SQL Editor. The editor supports a cover photo plus up to 12 additional photos per save.
 
 Only the public project URL and anon/publishable key belong in `supabase-config.js`. Never put a Supabase `service_role` or secret key in this repository. Row Level Security is the access boundary; keep the SQL policies enabled.
 

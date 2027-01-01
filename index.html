@@ -42,6 +42,7 @@
     <section class="intro-row">
       <div><span class="eyebrow"><i></i> VEHICLES, STORIES &amp; NEWS FROM KENYA</span><h1>Find your next <em>good move.</em></h1></div>
       <p>Discover vehicles with clear details and ready-to-share flyers.<br>Then catch up on the stories shaping Kenya.</p>
+      <div id="site-share"></div>
     </section>
     <section class="lead-layout" id="lead-layout" aria-label="Featured stories">
       <div id="lead-story" class="lead-story"></div>
@@ -85,7 +86,8 @@
               <div class="editor-two-col"><div><label for="vehicle-mileage">Mileage</label><input id="vehicle-mileage" class="editor-input" maxlength="40" placeholder="72,000 km"></div><div><label for="vehicle-location">Location</label><input id="vehicle-location" class="editor-input" maxlength="80" placeholder="Nairobi"></div></div>
               <label for="vehicle-contact">Seller phone / WhatsApp</label><input id="vehicle-contact" class="editor-input" type="tel" maxlength="40" placeholder="+254 7xx xxx xxx">
             </div>
-            <label>Article photo</label><label class="cover-upload" for="story-cover"><span>▧</span><b>Choose a cover photo</b><small>JPG, PNG, or WebP</small><input id="story-cover" type="file" accept="image/*" hidden></label><div id="cover-preview" class="cover-preview" hidden></div>
+            <label>Cover photo</label><label class="cover-upload" for="story-cover"><span>▧</span><b>Choose a cover photo</b><small>JPG, PNG, or WebP</small><input id="story-cover" type="file" accept="image/jpeg,image/png,image/webp" hidden></label><div id="cover-preview" class="cover-preview" hidden></div>
+            <label for="story-gallery">Additional photos <span class="optional">UP TO 12 · 10 MB EACH</span></label><input id="story-gallery" class="editor-input" type="file" accept="image/jpeg,image/png,image/webp" multiple><div id="gallery-preview" class="gallery-preview" hidden></div>
             <label for="video-url">Video link <span class="optional">OPTIONAL</span></label><input id="video-url" class="editor-input" type="url" placeholder="https://…/vehicle-walkaround.mp4">
             <label>Or upload a video <span class="optional">MP4, WebM or MOV · up to 100 MB</span></label><label class="cover-upload" for="story-video"><span>▶</span><b>Choose a vehicle or story video</b><input id="story-video" type="file" accept="video/mp4,video/webm,video/quicktime" hidden></label><div id="video-preview" class="cover-preview" hidden></div>
             <label for="story-body">Story</label><div class="rich-tools"><button type="button" data-format="bold" aria-label="Bold"><b>B</b></button><button type="button" data-format="italic" aria-label="Italic"><i>I</i></button><button type="button" data-format="underline" aria-label="Underline"><u>U</u></button></div><div id="story-body" class="story-editor" contenteditable="true" data-placeholder="Write your story here..."></div>

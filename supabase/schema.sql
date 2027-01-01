@@ -15,6 +15,7 @@ create table if not exists public.shiny_posts (
   category text not null default 'News' check (category in ('Motors','News','Business','Entertainment','Lifestyle','Opinion')),
   cover_url text,
   cover_path text,
+  gallery_paths text[] not null default '{}',
   video_url text,
   video_path text,
   vehicle_make text,
@@ -32,6 +33,7 @@ create table if not exists public.shiny_posts (
 );
 
 alter table public.shiny_posts add column if not exists video_url text;
+alter table public.shiny_posts add column if not exists gallery_paths text[] not null default '{}';
 alter table public.shiny_posts add column if not exists video_path text;
 alter table public.shiny_posts add column if not exists vehicle_make text;
 alter table public.shiny_posts add column if not exists vehicle_model text;
@@ -157,7 +159,8 @@ create policy "public can read published cover files"
       public.is_shiny_admin()
       or exists (
         select 1 from public.shiny_posts p
-         where p.cover_path = storage.objects.name and p.status = 'published'
+         where p.status = 'published'
+           and (p.cover_path = storage.objects.name or storage.objects.name = any(p.gallery_paths))
       )
     )
   );
