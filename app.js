@@ -3,7 +3,7 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const params = new URLSearchParams(location.search);
   const siteRoot = 'https://shinythings.co.ke/';
-  const recoveryRoute = new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery';
+  const recoveryRoute = params.has('reset') || new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery';
   const adminRoute = params.has('bbsh') || recoveryRoute;
   const config = window.SHINY_SUPABASE || {};
   const configured = Boolean(config.url && config.anonKey);
@@ -261,8 +261,12 @@
       if (event === 'PASSWORD_RECOVERY') showPasswordRecovery();
     });
     const { data } = await client.auth.getSession();
-    if (new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery' && data.session) {
+    if (recoveryRoute) {
       showPasswordRecovery();
+      if (!data.session) {
+        $('#recovery-message').textContent = 'This reset link is expired or incomplete. Request a new password reset link and open it from your email.';
+        $('#recovery-message').dataset.type = 'error';
+      }
       return;
     }
     if (data.session?.user) await verifyAdmin(data.session.user);
@@ -381,7 +385,7 @@
       event.preventDefault();
       const message = $('#forgot-password-message');
       message.textContent = 'Sending reset link…'; message.dataset.type = 'info';
-      const redirectTo = `${location.origin}${location.pathname}?bbsh`;
+      const redirectTo = `${location.origin}${location.pathname}?bbsh&reset=1`;
       const { error } = await client.auth.resetPasswordForEmail($('#reset-email').value.trim(), { redirectTo });
       if (error) { message.textContent = error.message || 'Could not send the reset email. Try again later.'; message.dataset.type = 'error'; return; }
       message.textContent = 'If that admin account exists, a reset link is on the way. Check your inbox and spam folder.'; message.dataset.type = 'success';

@@ -17,7 +17,7 @@ GitHub Pages serves the public files. Supabase provides shared article storage, 
 4. For each editor, copy the user's UUID from Auth and run `insert into public.shiny_admins (user_id) values ('USER_UUID');` in the SQL Editor.
 5. In **Project Settings â†’ API**, copy the Project URL and the public anon/publishable key into `supabase-config.js` as `url` and `anonKey`.
 6. Commit and push `supabase-config.js`, then open the [Shiny Things admin desk](https://shinythings.co.ke/?bbsh) and sign in.
-7. In Authentication URL Configuration, set the Site URL to `https://shinythings.co.ke/?bbsh` and allow that exact URL for password recovery redirects.
+7. In Authentication URL Configuration, set the Site URL to `https://shinythings.co.ke/?bbsh` and allow `https://shinythings.co.ke/?bbsh&reset=1` for password recovery redirects.
 
 Admin sign-in uses the password for the approved Supabase Auth user. If it is forgotten, use **Forgot password?** on the admin sign-in screen and follow the email link to choose a new password.
 
