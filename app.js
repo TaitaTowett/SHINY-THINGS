@@ -171,6 +171,14 @@
     $('#admin-login').hidden = false; $('#setup-message').hidden = false;
     $('#login-form').hidden = true;
   }
+  function showPasswordRecovery() {
+    $('#admin-login').hidden = false;
+    $('#admin-dashboard').hidden = true;
+    $('#login-form').hidden = true;
+    $('#setup-message').hidden = true;
+    $('#recovery-form').hidden = false;
+    $('#new-password').focus();
+  }
   async function verifyAdmin(user) {
     const { data, error } = await client.from('shiny_admins').select('user_id').eq('user_id', user.id).maybeSingle();
     if (error || !data) { await client.auth.signOut(); setAdminMessage('This account is not approved to manage Shiny Things.'); return false; }
@@ -179,7 +187,14 @@
   async function startAdmin() {
     $('#public-view').hidden = true; $('#admin-view').hidden = false;
     if (!client) { showAdminSetup(); return; }
+    client.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') showPasswordRecovery();
+    });
     const { data } = await client.auth.getSession();
+    if (new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery' && data.session) {
+      showPasswordRecovery();
+      return;
+    }
     if (data.session?.user) await verifyAdmin(data.session.user);
   }
   async function loadAdminPosts() {
@@ -252,6 +267,18 @@
       const { data, error } = await client.auth.signInWithPassword({ email: $('#admin-email').value.trim(), password: $('#admin-password').value });
       if (error) { setAdminMessage('Sign-in failed. Check your email and password.'); return; }
       if (!await verifyAdmin(data.user)) return;
+    });
+    $('#recovery-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const password = $('#new-password').value;
+      const message = $('#recovery-message');
+      if (password !== $('#confirm-password').value) { message.textContent = 'The passwords do not match.'; return; }
+      message.textContent = 'Saving your new passwordâ€¦'; message.dataset.type = 'info';
+      const { data, error } = await client.auth.updateUser({ password });
+      if (error) { message.textContent = error.message || 'Could not update the password. Request a new recovery email and try again.'; message.dataset.type = 'error'; return; }
+      message.textContent = 'Password updated. Opening the editorial deskâ€¦'; message.dataset.type = 'success';
+      history.replaceState({}, '', `${location.pathname}?admin=1`);
+      if (data.user) await verifyAdmin(data.user);
     });
     $('#sign-out').addEventListener('click', async () => { await client.auth.signOut(); $('#admin-dashboard').hidden = true; $('#admin-login').hidden = false; $('#login-form').reset(); setAdminMessage(''); });
     $('#admin-home').addEventListener('click', () => { location.href = location.pathname; });
