@@ -47,7 +47,7 @@ Supabase currently offers a Free plan, with usage limits; inactive Free projects
 
 Each story has Facebook, X, Threads, and WhatsApp share links using its public `shinythings.co.ke/?story=...` address. **More apps / TikTok** uses the device share sheet when the browser supports it; otherwise it copies the story link. These links open the platform's share composer; they do not automatically publish through platform APIs. GitHub Pages supplies the site's general preview metadata for these links.
 
-The optional `share-story` Edge Function uses the Supabase project URL when `shareUrl` is blank, so that link exposes the project ID. Set `shareUrl` to the configured custom API domain to use branded, story-specific image previews.
+Story share links use the `share-story` Edge Function to provide the post title, section, summary, cover, and up to seven gallery images to social previews before opening the story. Deploy it with `supabase functions deploy share-story --project-ref dzxownuuwtfwyunmgrzs`. `supabase-config.js` points to the project's Supabase URL; a custom API domain can replace it for branded share links.
 
 The admin desk shows aggregate readership totals only. The site does not collect visitor names, email addresses, or individual reading histories.
 
@@ -61,4 +61,4 @@ The home page includes a square PNG favicon, `WebSite` and `Organization` struct
 
 The site uses a browser-safe Supabase publishable key with row-level security; never add a service-role/secret key, `.env`, private key, or account credential to the repository. `.gitignore` blocks common local secret and tooling files from future commits. Ignore rules do not erase files already committed; rotate any credential that was ever exposed. The repository is public because it supplies the static site.
 
-Direct share links use `shinythings.co.ke` and show the branded social card; opening a story loads its cover and gallery. For story-specific photo previews before a link is opened, configure the `share-story` Edge Function and a Supabase custom API domain such as `api.shinythings.co.ke`, then set `shareUrl` in `supabase-config.js` to that domain. Supabase custom domains are a paid add-on and require DNS setup; without one, use the branded direct links.
+Direct story shares use the `share-story` Edge Function and open the matching story page. The function includes its cover and gallery photos in social metadata. A Supabase custom API domain such as `api.shinythings.co.ke` can provide a branded share URL; custom domains are a paid add-on and require DNS setup.

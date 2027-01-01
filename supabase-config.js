@@ -2,5 +2,5 @@
 window.SHINY_SUPABASE = {
   url: 'https://dzxownuuwtfwyunmgrzs.supabase.co',
   anonKey: 'sb_publishable_WZVBZOlXyMdGRwVYf7OREg_zFAuMQLy',
-  shareUrl: ''
+  shareUrl: 'https://dzxownuuwtfwyunmgrzs.supabase.co'
 };

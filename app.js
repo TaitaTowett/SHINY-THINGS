@@ -172,27 +172,36 @@
     if (!cover) { notify('Add a vehicle photo before downloading its flyer.'); return; }
     const photo = new Image(); photo.crossOrigin = 'anonymous'; photo.src = cover;
     try { await photo.decode(); } catch { notify('The vehicle photo could not be loaded for the flyer.'); return; }
+    const logo = new Image(); logo.src = 'logo.png';
+    try { await logo.decode(); } catch { /* the flyer can still render if the logo file is unavailable */ }
     const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1350;
     const ctx = canvas.getContext('2d');
-    const cropHeight = 830; const scale = Math.max(1080 / photo.naturalWidth, cropHeight / photo.naturalHeight);
+    const cropHeight = 750; const scale = Math.max(1080 / photo.naturalWidth, cropHeight / photo.naturalHeight);
     const drawWidth = photo.naturalWidth * scale; const drawHeight = photo.naturalHeight * scale;
     ctx.drawImage(photo, (1080 - drawWidth) / 2, (cropHeight - drawHeight) / 2, drawWidth, drawHeight);
-    const shade = ctx.createLinearGradient(0, 520, 0, 830); shade.addColorStop(0, 'rgba(10,29,18,0)'); shade.addColorStop(1, 'rgba(10,29,18,.7)'); ctx.fillStyle = shade; ctx.fillRect(0, 520, 1080, 310);
-    ctx.fillStyle = '#10251a'; ctx.fillRect(0, cropHeight, 1080, 520); ctx.fillStyle = '#b8ed62'; ctx.fillRect(64, 875, 88, 8);
+    ctx.fillStyle = '#10251a'; ctx.fillRect(0, cropHeight, 1080, 600);
+    if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 64, 785, 72, 72);
+    ctx.fillStyle = '#ffffff'; ctx.font = '700 25px Arial'; ctx.fillText('SHINY THINGS', 155, 818);
+    ctx.fillStyle = '#bdcbbf'; ctx.font = '500 18px Arial'; ctx.fillText('MOTORS  /  KENYA', 155, 847);
+    ctx.fillStyle = '#f0c942'; ctx.fillRect(64, 884, 68, 6);
     const heading = [post.vehicle_year, post.vehicle_make, post.vehicle_model].filter(Boolean).join(' ') || post.title;
-    ctx.fillStyle = '#ffffff'; ctx.font = '700 58px Arial'; wrapCanvasText(ctx, heading, 64, 958, 950, 66, 2);
-    ctx.fillStyle = '#b8ed62'; ctx.font = '700 37px Arial'; ctx.fillText(post.vehicle_price ? `KES ${post.vehicle_price}` : 'AVAILABLE NOW', 64, 1085);
-    const details = [post.vehicle_mileage, post.vehicle_location].filter(Boolean).join('  •  ');
-    if (details) { ctx.fillStyle = '#e0e9df'; ctx.font = '500 28px Arial'; wrapCanvasText(ctx, details, 64, 1140, 950, 36, 1); }
-    const contact = post.vehicle_contact ? `CALL / WHATSAPP  ${post.vehicle_contact}` : 'VIEW THIS VEHICLE AT SHINYTHINGS.CO.KE';
-    ctx.fillStyle = '#ffffff'; ctx.font = '700 24px Arial'; ctx.fillText(contact, 64, 1230, 950);
-    ctx.fillStyle = '#a9b8aa'; ctx.font = '700 20px Arial'; ctx.fillText('SHINY THINGS  •  VEHICLES & STORIES FROM KENYA', 64, 1300);
+    ctx.fillStyle = '#ffffff'; ctx.font = '700 50px Arial'; wrapCanvasText(ctx, heading, 64, 953, 950, 58, 2);
+    ctx.fillStyle = '#b8ed62'; ctx.font = '700 36px Arial'; ctx.fillText(post.vehicle_price ? `KES ${post.vehicle_price}` : 'AVAILABLE NOW', 64, 1065, 940);
+    ctx.fillStyle = '#1a3826'; ctx.fillRect(64, 1090, 952, 108);
+    const specs = [['YEAR', post.vehicle_year || 'N/A'], ['MILEAGE', post.vehicle_mileage || 'N/A'], ['LOCATION', post.vehicle_location || 'N/A']];
+    const specXs = [86, 385, 700];
+    specs.forEach(([label, value], index) => {
+      ctx.fillStyle = '#a9b8aa'; ctx.font = '700 15px Arial'; ctx.fillText(label, specXs[index], 1124);
+      ctx.fillStyle = '#ffffff'; ctx.font = '600 22px Arial'; ctx.fillText(String(value), specXs[index], 1166, index === 2 ? 285 : 260);
+    });
+    const contact = post.vehicle_contact ? `CALL / WHATSAPP  ${post.vehicle_contact}` : 'VIEW AT SHINYTHINGS.CO.KE';
+    ctx.fillStyle = '#ffffff'; ctx.font = '700 23px Arial'; ctx.fillText(contact, 64, 1260, 950);
+    ctx.fillStyle = '#a9b8aa'; ctx.font = '600 17px Arial'; ctx.fillText('SHINYTHINGS.CO.KE', 64, 1310);
     try {
       const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Flyer export failed')), 'image/png'));
       const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = `${slugify(heading)}-shiny-things.png`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
     } catch { notify('The photo could not be embedded in the flyer. Check the image storage CORS settings.'); }
   }
-
   function openStory(slug, pushState = true) {
     const post = posts.find(item => item.slug === slug);
     if (!post) { notify('That story could not be found.'); return; }
