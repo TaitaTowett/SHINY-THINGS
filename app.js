@@ -236,11 +236,15 @@
   function showAdminSetup() {
     $('#admin-login').hidden = false; $('#setup-message').hidden = false;
     $('#login-form').hidden = true;
+    $('#show-forgot-password').hidden = true;
+    $('#forgot-password-form').hidden = true;
   }
   function showPasswordRecovery() {
     $('#admin-login').hidden = false;
     $('#admin-dashboard').hidden = true;
     $('#login-form').hidden = true;
+    $('#show-forgot-password').hidden = true;
+    $('#forgot-password-form').hidden = true;
     $('#setup-message').hidden = true;
     $('#recovery-form').hidden = false;
     $('#new-password').focus();
@@ -358,6 +362,30 @@
     finally { $('#publish-story').disabled = false; $('#save-draft').disabled = false; }
   }
   function bindAdmin() {
+    $('#vehicle-fields').hidden = $('#story-category').value !== 'Motors';
+    $('#show-forgot-password').addEventListener('click', () => {
+      $('#login-form').hidden = true;
+      $('#show-forgot-password').hidden = true;
+      $('#forgot-password-form').hidden = false;
+      $('#reset-email').value = $('#admin-email').value.trim();
+      $('#forgot-password-message').textContent = '';
+      $('#reset-email').focus();
+    });
+    $('#back-to-login').addEventListener('click', () => {
+      $('#forgot-password-form').hidden = true;
+      $('#login-form').hidden = false;
+      $('#show-forgot-password').hidden = false;
+      $('#admin-email').focus();
+    });
+    $('#forgot-password-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const message = $('#forgot-password-message');
+      message.textContent = 'Sending reset link…'; message.dataset.type = 'info';
+      const redirectTo = `${location.origin}${location.pathname}?bbsh`;
+      const { error } = await client.auth.resetPasswordForEmail($('#reset-email').value.trim(), { redirectTo });
+      if (error) { message.textContent = error.message || 'Could not send the reset email. Try again later.'; message.dataset.type = 'error'; return; }
+      message.textContent = 'If that admin account exists, a reset link is on the way. Check your inbox and spam folder.'; message.dataset.type = 'success';
+    });
     $('#story-form').addEventListener('reset', () => { pickedCover = null; pickedCoverExtras = []; pickedVideo = null; $('#vehicle-fields').hidden = true; $('#video-preview').hidden = true; $('#video-preview').innerHTML = ''; $('#existing-video-path').value = ''; queueMicrotask(() => { $('#vehicle-fields').hidden = $('#story-category').value !== 'Motors'; }); });
     $('#login-form').addEventListener('submit', async event => {
       event.preventDefault(); if (!client) return;
@@ -378,7 +406,7 @@
       history.replaceState({}, '', `${location.pathname}?bbsh`);
       if (data.user) await verifyAdmin(data.user);
     });
-    $('#sign-out').addEventListener('click', async () => { await client.auth.signOut(); $('#admin-dashboard').hidden = true; $('#admin-login').hidden = false; $('#login-form').reset(); setAdminMessage(''); });
+    $('#sign-out').addEventListener('click', async () => { await client.auth.signOut(); $('#admin-dashboard').hidden = true; $('#admin-login').hidden = false; $('#login-form').hidden = false; $('#show-forgot-password').hidden = false; $('#forgot-password-form').hidden = true; $('#recovery-form').hidden = true; $('#login-form').reset(); setAdminMessage(''); });
     $('#admin-home').addEventListener('click', () => { location.href = location.pathname; });
     $('#new-story').addEventListener('click', resetEditor);
     $('#save-draft').addEventListener('click', () => saveStory('draft'));

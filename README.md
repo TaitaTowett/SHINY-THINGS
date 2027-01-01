@@ -19,6 +19,8 @@ GitHub Pages serves the public files. Supabase provides shared article storage, 
 6. Commit and push `supabase-config.js`, then open the [Shiny Things admin desk](https://shinythings.co.ke/?bbsh) and sign in.
 7. In Authentication URL Configuration, set the Site URL to `https://shinythings.co.ke/?bbsh` and allow that exact URL for password recovery redirects.
 
+Admin sign-in uses the password for the approved Supabase Auth user. If it is forgotten, use **Forgot password?** on the admin sign-in screen and follow the email link to choose a new password.
+
 ### Motors listings, videos, and flyers
 
 For an existing Supabase project, run [`supabase/migrations/20261231_vehicle_media.sql`](supabase/migrations/20261231_vehicle_media.sql) in the Supabase SQL Editor. A new project can use the updated `supabase/schema.sql`. In the admin desk, choose **Motors**, enter the vehicle details, add a cover photo, and optionally upload an MP4/WebM/MOV video (up to 100 MB) or paste a secure video URL. Publish the listing. Its public story page includes the vehicle details and a **Download vehicle flyer** button; the PNG includes the saved cover photo and listing details.
