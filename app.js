@@ -2,7 +2,8 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const params = new URLSearchParams(location.search);
-  const adminRoute = params.get('admin') === '1';
+  const recoveryRoute = new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery';
+  const adminRoute = params.get('admin') === '1' || recoveryRoute;
   const config = window.SHINY_SUPABASE || {};
   const configured = Boolean(config.url && config.anonKey);
   const client = configured && window.supabase?.createClient ? window.supabase.createClient(config.url, config.anonKey) : null;
