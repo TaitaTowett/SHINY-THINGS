@@ -12,6 +12,7 @@
   let adminPosts = [];
   let activeCategory = 'All';
   let pickedCover = null;
+  let pickedCoverExtras = [];
   let pickedVideo = null;
   let pickedGallery = [];
   let galleryImages = [];
@@ -33,9 +34,10 @@
   };
   function setPageMetadata(post = null) {
     const pageUrl = post ? publicStoryURL(post) : siteRoot;
-    const title = post ? `${post.title} | Shiny Things Kenya` : 'Shiny Things Kenya | Cars, Motorcycles & Stories';
-    const description = post ? (post.excerpt || `${post.title} on Shiny Things Kenya. Browse cars, motorbikes and stories from across Kenya.`) : 'Browse cars, motorbikes, SUVs, vans and pickups for sale in Kenya. Compare listing details, explore vehicle photos, and read stories from Shiny Things.';
-    const image = post ? safeImageURL(post.cover_url || post.gallery_urls?.[0]) : '';
+    const title = post ? `${post.title} | Shiny Things Kenya` : 'Shiny Things Kenya';
+    const description = post ? (post.excerpt || `${post.title} · Shiny Things Kenya.`) : 'Vehicles and stories from Kenya.';
+    const images = post ? [post.cover_url, ...(post.gallery_urls || [])].map(safeImageURL).filter(Boolean) : [];
+    const image = images[0] || '';
     const shareImage = image || `${siteRoot}social-card.png`;
     document.title = title;
     $('#page-description').content = description;
@@ -48,6 +50,10 @@
     $('#twitter-title').content = title;
     $('#twitter-description').content = description;
     $('#twitter-image').content = shareImage;
+    $$('meta[data-story-og-image]').forEach(meta => meta.remove());
+    images.slice(1).forEach(url => {
+      const meta = document.createElement('meta'); meta.dataset.storyOgImage = 'true'; meta.setAttribute('property', 'og:image'); meta.content = url; document.head.append(meta);
+    });
     const structured = $('#story-structured-data');
     if (!post) { structured.textContent = ''; return; }
     const article = {
@@ -113,7 +119,7 @@
     const images = (post.gallery_urls || []).filter(Boolean);
     return images.length ? `<div class="article-gallery" aria-label="More photos">${images.map((url, index) => `<img loading="lazy" src="${escapeHTML(url)}" alt="${escapeHTML(post.title)} photo ${index + 2}">`).join('')}</div>` : '';
   };
-  const metaMarkup = post => `<div class="story-meta"><time>${escapeHTML(dateLabel(post.published_at))}</time><span>✦</span><span>Shiny Things</span></div>`;
+  const metaMarkup = post => `<div class="story-meta"><time>${escapeHTML(dateLabel(post.published_at))}</time><span>Shiny Things</span></div>`;
   const cardMarkup = post => `<a class="story-card" href="?story=${encodeURIComponent(post.slug)}" data-open-story="${escapeHTML(post.slug)}">${coverMarkup(post, 'story-card-photo')}<div class="story-card-copy"><span class="story-category">${escapeHTML(post.category || 'News')}</span><h3>${escapeHTML(post.title)}</h3><p>${escapeHTML(post.excerpt || '')}</p>${metaMarkup(post)}</div></a>`;
 
   function renderHome() {
@@ -284,11 +290,11 @@
     });
   }
   function resetEditor() {
-    pickedGallery = []; galleryImages = []; $('#story-gallery').value = ''; renderGalleryPreview();
+    pickedGallery = []; pickedCoverExtras = []; galleryImages = []; $('#story-gallery').value = ''; $('#story-cover').value = ''; renderGalleryPreview();
     $('#story-form').reset(); $('#story-id').value = ''; $('#existing-cover').value = ''; $('#existing-cover-path').value = ''; $('#existing-published-at').value = ''; $('#story-body').innerHTML = ''; $('#cover-preview').hidden = true; $('#cover-preview').innerHTML = ''; pickedCover = null; $('#editor-heading').textContent = 'New story'; $('#publish-story').textContent = 'Publish story ↗'; $('#editor-message').textContent = '';
   }
   function editStory(post) {
-    pickedGallery = []; galleryImages = (post.gallery_paths || []).map((path, index) => ({ path, url: post.gallery_urls?.[index] || '' })); $('#story-gallery').value = ''; renderGalleryPreview();
+    pickedGallery = []; pickedCoverExtras = []; galleryImages = (post.gallery_paths || []).map((path, index) => ({ path, url: post.gallery_urls?.[index] || '' })); $('#story-gallery').value = ''; $('#story-cover').value = ''; renderGalleryPreview();
     $('#existing-video-path').value = post.video_path || ''; $('#vehicle-fields').hidden = post.category !== 'Motors';
     $('#vehicle-make').value = post.vehicle_make || ''; $('#vehicle-model').value = post.vehicle_model || ''; $('#vehicle-year').value = post.vehicle_year || ''; $('#vehicle-price').value = post.vehicle_price || ''; $('#vehicle-mileage').value = post.vehicle_mileage || ''; $('#vehicle-location').value = post.vehicle_location || ''; $('#vehicle-contact').value = post.vehicle_contact || ''; $('#video-url').value = post.video_url || ''; pickedVideo = null;
     $('#story-id').value = post.id; $('#existing-cover').value = post.cover_url || ''; $('#existing-cover-path').value = post.cover_path || ''; $('#existing-published-at').value = post.published_at || ''; $('#story-title').value = post.title; $('#story-category').value = post.category || 'News'; $('#story-excerpt').value = post.excerpt || ''; $('#story-body').innerHTML = sanitizeRichHTML(post.body_html || ''); pickedCover = null;
@@ -316,13 +322,13 @@
     const preview = $('#gallery-preview');
     if (!preview) return;
     const saved = galleryImages.map((image, index) => `<div class="gallery-thumb"><img src="${escapeHTML(image.url)}" alt="Saved additional photo"><button type="button" data-remove-saved-gallery="${index}" aria-label="Remove photo">×</button></div>`).join('');
-    const pending = pickedGallery.map((file, index) => `<div class="gallery-thumb"><img src="${escapeHTML(URL.createObjectURL(file))}" alt="Selected additional photo"><button type="button" data-remove-pending-gallery="${index}" aria-label="Remove photo">×</button></div>`).join('');
+    const pending = [...pickedCoverExtras, ...pickedGallery].map((file, index) => `<div class="gallery-thumb"><img src="${escapeHTML(URL.createObjectURL(file))}" alt="Selected additional photo"><button type="button" data-remove-pending-gallery="${index}" aria-label="Remove photo">&times;</button></div>`).join('');
     preview.innerHTML = saved + pending;
     preview.hidden = !saved && !pending;
   }
   async function uploadGallery() {
     const paths = [];
-    for (const file of pickedGallery) {
+    for (const file of [...pickedCoverExtras, ...pickedGallery]) {
       const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
       const path = `gallery/${crypto.randomUUID()}.${ext}`;
       const { error } = await client.storage.from('post-covers').upload(path, file, { cacheControl: '3600', upsert: false, contentType: file.type });
@@ -352,7 +358,7 @@
     finally { $('#publish-story').disabled = false; $('#save-draft').disabled = false; }
   }
   function bindAdmin() {
-    $('#story-form').addEventListener('reset', () => { pickedCover = null; pickedVideo = null; $('#vehicle-fields').hidden = true; $('#video-preview').hidden = true; $('#video-preview').innerHTML = ''; $('#existing-video-path').value = ''; queueMicrotask(() => { $('#vehicle-fields').hidden = $('#story-category').value !== 'Motors'; }); });
+    $('#story-form').addEventListener('reset', () => { pickedCover = null; pickedCoverExtras = []; pickedVideo = null; $('#vehicle-fields').hidden = true; $('#video-preview').hidden = true; $('#video-preview').innerHTML = ''; $('#existing-video-path').value = ''; queueMicrotask(() => { $('#vehicle-fields').hidden = $('#story-category').value !== 'Motors'; }); });
     $('#login-form').addEventListener('submit', async event => {
       event.preventDefault(); if (!client) return;
       setAdminMessage('Signing in…', 'info');
@@ -379,12 +385,16 @@
     $('#story-form').addEventListener('submit', event => { event.preventDefault(); saveStory('published'); });
     $('#story-category').addEventListener('change', () => { $('#vehicle-fields').hidden = $('#story-category').value !== 'Motors'; });
     $('#story-cover').addEventListener('change', event => {
-      pickedCover = event.target.files[0] || null; if (!pickedCover) return;
-      const preview = URL.createObjectURL(pickedCover); $('#cover-preview').hidden = false; $('#cover-preview').innerHTML = `<img src="${preview}" alt="Cover preview"><button type="button" id="remove-cover">Remove photo</button>`;
+      const files = [...event.target.files];
+      if (files.some(file => file.size > 10 * 1024 * 1024) || files.length + galleryImages.length + pickedGallery.length > 13) { event.target.value = ''; $('#editor-message').textContent = 'Choose up to 13 photos total, 10 MB or smaller each.'; return; }
+      pickedCover = files[0] || null; pickedCoverExtras = files.slice(1);
+      $('#cover-preview').hidden = !pickedCover;
+      $('#cover-preview').innerHTML = pickedCover ? `<img src="${escapeHTML(URL.createObjectURL(pickedCover))}" alt="Cover preview"><button type="button" id="remove-cover">Remove cover</button>` : '';
+      renderGalleryPreview();
     });
     $('#story-gallery').addEventListener('change', event => {
       const files = [...event.target.files];
-      if (files.length > 12) { event.target.value = ''; $('#editor-message').textContent = 'Add up to 12 additional photos at a time.'; return; }
+      if (files.length + galleryImages.length + pickedCoverExtras.length > 12) { event.target.value = ''; $('#editor-message').textContent = 'Add up to 12 gallery photos total.'; return; }
       if (files.some(file => file.size > 10 * 1024 * 1024)) { event.target.value = ''; $('#editor-message').textContent = 'Each photo must be 10 MB or smaller.'; return; }
       pickedGallery = files; renderGalleryPreview();
     });
@@ -392,7 +402,11 @@
       const saved = event.target.closest('[data-remove-saved-gallery]');
       if (saved) { galleryImages.splice(Number(saved.dataset.removeSavedGallery), 1); renderGalleryPreview(); return; }
       const pending = event.target.closest('[data-remove-pending-gallery]');
-      if (pending) { pickedGallery.splice(Number(pending.dataset.removePendingGallery), 1); $('#story-gallery').value = ''; renderGalleryPreview(); }
+      if (pending) {
+        const index = Number(pending.dataset.removePendingGallery);
+        if (index < pickedCoverExtras.length) pickedCoverExtras.splice(index, 1); else pickedGallery.splice(index - pickedCoverExtras.length, 1);
+        $('#story-gallery').value = ''; renderGalleryPreview();
+      }
     });
     $('#story-video').addEventListener('change', event => {
       pickedVideo = event.target.files[0] || null; if (!pickedVideo) return;
@@ -404,7 +418,7 @@
     $('#video-url').addEventListener('input', () => { if ($('#video-url').value.trim()) { pickedVideo = null; $('#story-video').value = ''; $('#existing-video-path').value = ''; $('#video-preview').innerHTML = `<a href="${escapeHTML($('#video-url').value.trim())}" target="_blank" rel="noopener">Video link entered</a><button type="button" id="remove-video">Remove video</button>`; $('#video-preview').hidden = false; } });
     $('#story-body').addEventListener('click', () => { $('#editor-message').textContent = ''; });
     $$('.rich-tools [data-format]').forEach(button => button.addEventListener('click', () => { $('#story-body').focus(); document.execCommand(button.dataset.format, false); }));
-    $('#cover-preview').addEventListener('click', event => { if (event.target.id === 'remove-cover') { pickedCover = null; $('#existing-cover').value = ''; $('#existing-cover-path').value = ''; $('#story-cover').value = ''; $('#cover-preview').hidden = true; $('#cover-preview').innerHTML = ''; } });
+    $('#cover-preview').addEventListener('click', event => { if (event.target.id === 'remove-cover') { pickedCover = null; pickedCoverExtras = []; $('#existing-cover').value = ''; $('#existing-cover-path').value = ''; $('#story-cover').value = ''; $('#cover-preview').hidden = true; $('#cover-preview').innerHTML = ''; renderGalleryPreview(); } });
     $('#video-preview').addEventListener('click', event => { if (event.target.id === 'remove-video') { pickedVideo = null; $('#existing-video-path').value = ''; $('#video-url').value = ''; $('#story-video').value = ''; $('#video-preview').hidden = true; $('#video-preview').innerHTML = ''; } });
     $('#admin-story-list').addEventListener('click', async event => {
       const edit = event.target.closest('[data-edit-story]'); if (edit) { const item = adminPosts.find(post => post.id === edit.dataset.editStory); if (item) editStory(item); return; }

@@ -28,7 +28,7 @@ For an existing Supabase project, run [`supabase/migrations/20261231_vehicle_med
 1. Open [shinythings.co.ke/?bbsh](https://shinythings.co.ke/?bbsh).
 2. Sign in with an account created in Supabase **Authentication â†’ Users** and approved in `public.shiny_admins`.
 3. Click **New story**. Select **Motors** for a vehicle listing or another section for news.
-4. Add a headline, summary, photo, and story description. For Motors, fill in the make, model, year, price, mileage, location, and seller contact. Add a video if useful.
+4. Add a headline, short summary, photos, and story text. Choose several photos at once: the first is the cover and the rest appear in the gallery. For Motors, fill in the make, model, year, price, mileage, location, and seller contact. Add a video if useful.
 5. Click **Publish story**. Use **Save draft** to keep it private until it is ready.
 6. Open a published vehicle listing and use **Download vehicle flyer** to save its photo flyer as a PNG.
 
