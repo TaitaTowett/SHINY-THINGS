@@ -4,13 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#10251a">
-  <meta name="description" content="Discover vehicles for sale in Kenya, read clear vehicle descriptions, and explore the people, ideas, and events shaping the country.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Shiny Things — Vehicles, stories and news from Kenya">
-  <meta property="og:description" content="Kenyan vehicle listings, useful motoring stories, and news worth reading.">
-  <meta property="og:url" content="https://shinythings.co.ke/">
+  <meta name="description" id="page-description" content="Browse cars, motorbikes, SUVs, vans and pickups for sale in Kenya. Compare listing details, explore vehicle photos, and read stories from Shiny Things.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://*.supabase.co data: blob:; media-src 'self' https: blob:; connect-src 'self' https://dzxownuuwtfwyunmgrzs.supabase.co wss://dzxownuuwtfwyunmgrzs.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <link rel="canonical" id="page-canonical" href="https://shinythings.co.ke/">
+  <meta property="og:type" id="og-type" content="website">
+  <meta property="og:site_name" content="Shiny Things">
+  <meta property="og:title" id="og-title" content="Shiny Things Kenya | Cars, Motorcycles &amp; Stories">
+  <meta property="og:description" id="og-description" content="Browse cars, motorbikes, SUVs, vans and pickups for sale in Kenya. Compare listing details, explore vehicle photos, and read stories from Shiny Things.">
+  <meta property="og:url" id="og-url" content="https://shinythings.co.ke/">
+  <meta property="og:image" id="og-image" content="https://shinythings.co.ke/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Shiny Things: cars, motorbikes and stories from Kenya, with cascading golden stars">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" id="twitter-title" content="Shiny Things Kenya | Cars, Motorcycles &amp; Stories">
+  <meta name="twitter:description" id="twitter-description" content="Browse cars, motorbikes, SUVs, vans and pickups for sale in Kenya. Compare listing details and explore vehicle stories.">
+  <meta name="twitter:image" id="twitter-image" content="https://shinythings.co.ke/social-card.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <title>Shiny Things — Vehicles, stories and news from Kenya</title>
+  <link rel="apple-touch-icon" href="favicon.png">
+  <title id="page-title">Shiny Things Kenya | Cars, Motorcycles &amp; Stories</title>
+  <script type="application/ld+json" id="site-structured-data">
+    {"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://shinythings.co.ke/#organization","name":"Shiny Things","url":"https://shinythings.co.ke/","logo":{"@type":"ImageObject","url":"https://shinythings.co.ke/logo.png","width":512,"height":512}},{"@type":"WebSite","@id":"https://shinythings.co.ke/#website","url":"https://shinythings.co.ke/","name":"Shiny Things","alternateName":"Shiny Things Kenya","publisher":{"@id":"https://shinythings.co.ke/#organization"}}]}
+  </script>
+  <script type="application/ld+json" id="story-structured-data"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
@@ -40,8 +60,8 @@
 
   <main class="site-main" id="public-view">
     <section class="intro-row">
-      <div><span class="eyebrow"><i></i> VEHICLES, STORIES &amp; NEWS FROM KENYA</span><h1>Find your next <em>good move.</em></h1></div>
-      <p>Discover vehicles with clear details and ready-to-share flyers.<br>Then catch up on the stories shaping Kenya.</p>
+      <div><span class="eyebrow"><i></i> CARS, MOTORBIKES, STORIES &amp; NEWS FROM KENYA</span><h1>Find your next <em>good move.</em></h1></div>
+      <p>Browse cars, motorcycles, SUVs, vans and pickups for sale in Kenya. Compare photos, prices, mileage and location, then catch up on motoring and stories from across the country.</p>
       <div id="site-share"></div>
     </section>
     <section class="lead-layout" id="lead-layout" aria-label="Featured stories">
@@ -103,7 +123,7 @@
 
   <footer class="site-footer"><a class="footer-brand" href="./"><img src="logo.svg" alt=""><span>SHINY THINGS</span></a><span>Stories that shine a light.</span><a href="https://shinythings.co.ke">SHINYTHINGS.CO.KE</a></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
   <script src="supabase-config.js"></script>
   <script src="app.js"></script>
 </body>

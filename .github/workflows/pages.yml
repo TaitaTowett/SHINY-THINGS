@@ -3,6 +3,8 @@ name: Deploy Shiny Things to GitHub Pages
 on:
   push:
     branches: [main, master]
+  schedule:
+    - cron: '17 3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,6 +27,12 @@ jobs:
         uses: actions/checkout@v7
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Refresh published story sitemap
+        run: node scripts/generate-sitemap.mjs
       - name: Upload site
         uses: actions/upload-pages-artifact@v5
         with:

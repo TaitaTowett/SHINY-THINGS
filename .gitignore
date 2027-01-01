@@ -1,0 +1,21 @@
+# Local secrets and credential files: never commit these.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+service-account*.json
+secrets/
+
+# Local tooling and operating-system files.
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+supabase/.temp/
+supabase/.branches/

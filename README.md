@@ -45,10 +45,18 @@ Supabase currently offers a Free plan, with usage limits; inactive Free projects
 
 Each story has Facebook, X, Threads, and WhatsApp share links using its public `shinythings.co.ke/?story=...` address. **More apps / TikTok** uses the device share sheet when the browser supports it; otherwise it copies the story link. These links open the platform's share composer; they do not automatically publish through platform APIs. GitHub Pages supplies the site's general preview metadata for these links.
 
-The optional `share-story` Edge Function uses the Supabase project URL, so its URL exposes the project ID. The site’s share buttons do not use that function.
+The optional `share-story` Edge Function uses the Supabase project URL when `shareUrl` is blank, so that link exposes the project ID. Set `shareUrl` to the configured custom API domain to use branded, story-specific image previews.
 
 The admin desk shows aggregate readership totals only. The site does not collect visitor names, email addresses, or individual reading histories.
 
 ## HTTPS
 
 Keep the GitHub Pages custom domain set to `shinythings.co.ke`. After GitHub has issued the certificate, enable **Settings â†’ Pages â†’ Enforce HTTPS**. The custom-domain certificate is issued by GitHub Pages; it is separate from Supabase.
+
+## Search and site security
+
+The home page includes a square PNG favicon, `WebSite` and `Organization` structured data, canonical metadata, and a branded social preview image. The GitHub Pages workflow refreshes `sitemap.xml` daily from published Supabase story slugs and again on each deployment. Submit `https://shinythings.co.ke/sitemap.xml` in Google Search Console and request indexing after a release. Search placement and Google's choice to show the name or favicon are automated and not guaranteed.
+
+The site uses a browser-safe Supabase publishable key with row-level security; never add a service-role/secret key, `.env`, private key, or account credential to the repository. `.gitignore` blocks common local secret and tooling files from future commits. Ignore rules do not erase files already committed; rotate any credential that was ever exposed. The repository is public because it supplies the static site.
+
+Direct share links use `shinythings.co.ke` and show the branded social card; opening a story loads its cover and gallery. For story-specific photo previews before a link is opened, configure the `share-story` Edge Function and a Supabase custom API domain such as `api.shinythings.co.ke`, then set `shareUrl` in `supabase-config.js` to that domain. Supabase custom domains are a paid add-on and require DNS setup; without one, use the branded direct links.

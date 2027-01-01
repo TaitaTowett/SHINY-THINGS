@@ -2,6 +2,7 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const params = new URLSearchParams(location.search);
+  const siteRoot = 'https://shinythings.co.ke/';
   const recoveryRoute = new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery';
   const adminRoute = params.has('bbsh') || recoveryRoute;
   const config = window.SHINY_SUPABASE || {};
@@ -30,6 +31,44 @@
     if (!value) return 'Just published';
     const date = new Date(value); return Number.isNaN(date.getTime()) ? 'Just published' : date.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
   };
+  function setPageMetadata(post = null) {
+    const pageUrl = post ? publicStoryURL(post) : siteRoot;
+    const title = post ? `${post.title} | Shiny Things Kenya` : 'Shiny Things Kenya | Cars, Motorcycles & Stories';
+    const description = post ? (post.excerpt || `${post.title} on Shiny Things Kenya. Browse cars, motorbikes and stories from across Kenya.`) : 'Browse cars, motorbikes, SUVs, vans and pickups for sale in Kenya. Compare listing details, explore vehicle photos, and read stories from Shiny Things.';
+    const image = post ? safeImageURL(post.cover_url || post.gallery_urls?.[0]) : '';
+    const shareImage = image || `${siteRoot}social-card.png`;
+    document.title = title;
+    $('#page-description').content = description;
+    $('#page-canonical').href = pageUrl;
+    $('#og-type').content = post ? 'article' : 'website';
+    $('#og-title').content = title;
+    $('#og-description').content = description;
+    $('#og-url').content = pageUrl;
+    $('#og-image').content = shareImage;
+    $('#twitter-title').content = title;
+    $('#twitter-description').content = description;
+    $('#twitter-image').content = shareImage;
+    const structured = $('#story-structured-data');
+    if (!post) { structured.textContent = ''; return; }
+    const article = {
+      '@context': 'https://schema.org', '@type': 'Article',
+      headline: post.title, description,
+      image: [post.cover_url, ...(post.gallery_urls || [])].filter(Boolean),
+      datePublished: post.published_at || undefined,
+      mainEntityOfPage: pageUrl,
+      publisher: { '@id': `${siteRoot}#organization` }
+    };
+    if (post.category === 'Motors') {
+      article.about = {
+        '@type': 'Vehicle', name: [post.vehicle_year, post.vehicle_make, post.vehicle_model].filter(Boolean).join(' ') || post.title,
+        brand: post.vehicle_make ? { '@type': 'Brand', name: post.vehicle_make } : undefined,
+        model: post.vehicle_model || undefined,
+        modelDate: post.vehicle_year ? String(post.vehicle_year) : undefined,
+        image: [post.cover_url, ...(post.gallery_urls || [])].filter(Boolean)
+      };
+    }
+    structured.textContent = JSON.stringify(article);
+  }
   const notify = message => {
     const toast = $('#toast'); toast.textContent = message; toast.classList.add('visible');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('visible'), 2500);
@@ -78,6 +117,7 @@
   const cardMarkup = post => `<a class="story-card" href="?story=${encodeURIComponent(post.slug)}" data-open-story="${escapeHTML(post.slug)}">${coverMarkup(post, 'story-card-photo')}<div class="story-card-copy"><span class="story-category">${escapeHTML(post.category || 'News')}</span><h3>${escapeHTML(post.title)}</h3><p>${escapeHTML(post.excerpt || '')}</p>${metaMarkup(post)}</div></a>`;
 
   function renderHome() {
+    setPageMetadata(null);
     if ($('#site-share')) $('#site-share').innerHTML = siteShareMarkup();
     const list = activeCategory === 'All' ? posts : posts.filter(post => post.category === activeCategory);
     $('#listing-title').textContent = activeCategory === 'All' ? 'The latest' : activeCategory;
@@ -95,8 +135,11 @@
     $('#story-grid').innerHTML = rest.slice(3).map(cardMarkup).join('');
   }
 
-  function publicStoryURL(post) { return `${location.origin}${location.pathname}?story=${encodeURIComponent(post.slug)}`; }
-  function shareTarget(post) { return publicStoryURL(post); }
+  function publicStoryURL(post) { return `${siteRoot}?story=${encodeURIComponent(post.slug)}`; }
+  function shareTarget(post) {
+    const shareOrigin = String(config.shareUrl || '').trim().replace(/\/+$/, '');
+    return shareOrigin ? `${shareOrigin}/functions/v1/share-story?slug=${encodeURIComponent(post.slug)}` : publicStoryURL(post);
+  }
   function shareMarkup(post) {
     const url = shareTarget(post);
     const text = `${post.title} — ${post.excerpt || 'Read on Shiny Things'}`;
@@ -104,7 +147,7 @@
     return `<div class="share-row"><span>SHARE THIS STORY</span><a class="share-link" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${u}">Facebook</a><a class="share-link" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${t}&url=${u}">X</a><a class="share-link" target="_blank" rel="noopener" href="https://www.threads.net/intent/post?text=${encodeURIComponent(`${text} ${url}`)}">Threads</a><a class="share-link" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}">WhatsApp</a><button class="share-link" type="button" data-native-share="${escapeHTML(post.slug)}">More apps / TikTok</button><button class="share-link" type="button" data-copy-story="${escapeHTML(post.slug)}">Copy link</button></div>`;
   }
   function siteShareMarkup() {
-    const url = `${location.origin}${location.pathname}`;
+    const url = siteRoot;
     const encoded = encodeURIComponent(url);
     const text = encodeURIComponent('Read stories and browse vehicles on Shiny Things');
     return `<div class="site-share"><span>SHARE SHINY THINGS</span><a class="share-link" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encoded}">Facebook</a><a class="share-link" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${text}&url=${encoded}">X</a><a class="share-link" target="_blank" rel="noopener" href="https://www.threads.net/intent/post?text=${encodeURIComponent(`Shiny Things: ${url}`)}">Threads</a><a class="share-link" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Shiny Things: ${url}`)}">WhatsApp</a><button class="share-link" type="button" data-copy-site>Copy site link</button><button class="share-link" type="button" data-share-site>More apps</button></div>`;
@@ -147,6 +190,7 @@
   function openStory(slug, pushState = true) {
     const post = posts.find(item => item.slug === slug);
     if (!post) { notify('That story could not be found.'); return; }
+    setPageMetadata(post);
     if (pushState) history.pushState({}, '', `?story=${encodeURIComponent(post.slug)}`);
     $('#lead-layout').hidden = true; $('#latest-section').hidden = true; $('#story-view').hidden = false;
     const cover = safeImageURL(post.cover_url);
@@ -381,7 +425,7 @@
     const story = event.target.closest('[data-open-story]');
     if (story) { event.preventDefault(); openStory(story.dataset.openStory); return; }
     const back = event.target.closest('#back-to-stories');
-    if (back) { history.pushState({}, '', location.pathname); $('#story-view').hidden = true; $('#latest-section').hidden = false; $('#lead-layout').hidden = posts.length === 0; window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (back) { history.pushState({}, '', location.pathname); setPageMetadata(null); $('#story-view').hidden = true; $('#latest-section').hidden = false; $('#lead-layout').hidden = posts.length === 0; window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     const share = event.target.closest('[data-native-share]');
     if (share) {
       const post = posts.find(item => item.slug === share.dataset.nativeShare); if (!post) return;
@@ -393,19 +437,19 @@
     const adminCopy = event.target.closest('[data-admin-copy-story]');
     if (adminCopy) {
       const post = adminPosts.find(item => item.id === adminCopy.dataset.adminCopyStory); if (!post) return;
-      await navigator.clipboard.writeText(publicStoryURL(post)); notify('Story link copied.'); return;
+      await navigator.clipboard.writeText(shareTarget(post)); notify('Story link copied.'); return;
     }
     const adminShare = event.target.closest('[data-admin-share-story]');
     if (adminShare) {
       const post = adminPosts.find(item => item.id === adminShare.dataset.adminShareStory); if (!post) return;
       const url = shareTarget(post);
       if (navigator.share) { try { await navigator.share({ title: post.title, text: post.excerpt || post.title, url }); } catch { /* user cancelled the share sheet */ } }
-      else { await navigator.clipboard.writeText(publicStoryURL(post)); notify('Story link copied.'); }
+      else { await navigator.clipboard.writeText(shareTarget(post)); notify('Story link copied.'); }
       return;
     }
-    if (event.target.closest('[data-copy-site]')) { await navigator.clipboard.writeText(`${location.origin}${location.pathname}`); notify('Site link copied.'); return; }
+    if (event.target.closest('[data-copy-site]')) { await navigator.clipboard.writeText(siteRoot); notify('Site link copied.'); return; }
     if (event.target.closest('[data-share-site]')) {
-      const url = `${location.origin}${location.pathname}`;
+      const url = siteRoot;
       if (navigator.share) { try { await navigator.share({ title: 'Shiny Things', text: 'Stories and vehicles from Kenya', url }); } catch { /* user cancelled the share sheet */ } }
       else { await navigator.clipboard.writeText(url); notify('Site link copied.'); }
       return;
@@ -418,7 +462,7 @@
   window.addEventListener('popstate', () => {
     const slug = new URLSearchParams(location.search).get('story');
     if (slug) openStory(slug, false);
-    else { $('#story-view').hidden = true; $('#latest-section').hidden = false; $('#lead-layout').hidden = posts.length === 0; }
+    else { setPageMetadata(null); $('#story-view').hidden = true; $('#latest-section').hidden = false; $('#lead-layout').hidden = posts.length === 0; }
   });
 
   renderHome(); bindAdmin();
