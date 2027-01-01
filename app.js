@@ -296,7 +296,7 @@
     $('#admin-published').textContent = adminPosts.filter(item => item.status === 'published').length;
     $('#admin-drafts').textContent = adminPosts.filter(item => item.status === 'draft').length;
     $('#admin-views').textContent = adminPosts.reduce((sum, item) => sum + Number(item.views || 0), 0).toLocaleString();
-    $('#admin-story-list').innerHTML = adminPosts.length ? adminPosts.map(post => `<div class="admin-story-row"><div><span class="status-pill ${post.status === 'draft' ? 'draft' : ''}">${escapeHTML(post.status)}</span><b>${escapeHTML(post.title)}</b><small>${escapeHTML(post.category)} · ${Number(post.views || 0).toLocaleString()} views</small></div><div class="admin-row-actions"><button type="button" data-edit-story="${post.id}">Edit</button><button type="button" class="delete-story" data-delete-story="${post.id}">Delete</button></div></div>`).join('') : '<p class="setup-message">No stories yet. Write your first one here.</p>';
+    $('#admin-story-list').innerHTML = adminPosts.length ? adminPosts.map(post => `<div class="admin-story-row"><div><span class="status-pill ${post.status === 'draft' ? 'draft' : ''}">${escapeHTML(post.status)}</span><b>${escapeHTML(post.title)}</b><small>${escapeHTML(post.category)} · ${Number(post.views || 0).toLocaleString()} views</small></div><div class="admin-row-actions">${post.category === 'Motors' ? `<button type="button" data-admin-download-flyer="${post.id}" ${post.cover_path ? '' : 'disabled'}>Flyer</button>` : ''}<button type="button" data-edit-story="${post.id}">Edit</button><button type="button" class="delete-story" data-delete-story="${post.id}">Delete</button></div></div>`).join('') : '<p class="setup-message">No stories yet. Write your first one here.</p>';
     adminPosts.filter(post => post.status === 'published').forEach(post => {
       const editButton = $('#admin-story-list').querySelector(`[data-edit-story="${post.id}"]`);
       const actions = editButton?.closest('.admin-story-row')?.querySelector('.admin-row-actions');
@@ -412,6 +412,8 @@
       const password = $('#new-password').value;
       const message = $('#recovery-message');
       if (password !== $('#confirm-password').value) { message.textContent = 'The passwords do not match.'; return; }
+      const { data: sessionData } = await client.auth.getSession();
+      if (!sessionData.session) { message.textContent = 'Your reset session is missing or expired. Request a new reset email and open its link in this same browser.'; message.dataset.type = 'error'; return; }
       message.textContent = 'Saving your new passwordâ€¦'; message.dataset.type = 'info';
       const { data, error } = await client.auth.updateUser({ password });
       if (error) { message.textContent = error.message || 'Could not update the password. Request a new recovery email and try again.'; message.dataset.type = 'error'; return; }
@@ -462,6 +464,8 @@
     $('#cover-preview').addEventListener('click', event => { if (event.target.id === 'remove-cover') { pickedCover = null; pickedCoverExtras = []; $('#existing-cover').value = ''; $('#existing-cover-path').value = ''; $('#story-cover').value = ''; $('#cover-preview').hidden = true; $('#cover-preview').innerHTML = ''; renderGalleryPreview(); } });
     $('#video-preview').addEventListener('click', event => { if (event.target.id === 'remove-video') { pickedVideo = null; $('#existing-video-path').value = ''; $('#video-url').value = ''; $('#story-video').value = ''; $('#video-preview').hidden = true; $('#video-preview').innerHTML = ''; } });
     $('#admin-story-list').addEventListener('click', async event => {
+      const flyer = event.target.closest('[data-admin-download-flyer]');
+      if (flyer) { const item = adminPosts.find(post => post.id === flyer.dataset.adminDownloadFlyer); if (item) await downloadVehicleFlyer(item); return; }
       const edit = event.target.closest('[data-edit-story]'); if (edit) { const item = adminPosts.find(post => post.id === edit.dataset.editStory); if (item) editStory(item); return; }
       const remove = event.target.closest('[data-delete-story]'); if (!remove) return;
       const item = adminPosts.find(post => post.id === remove.dataset.deleteStory); if (!item || !confirm(`Delete “${item.title}”?`)) return;
